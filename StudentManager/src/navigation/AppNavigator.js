@@ -8,43 +8,30 @@ import { createStackNavigator } from "@react-navigation/stack";
 import ListScreen from "../screens/ListScreen";
 import AddEditScreen from "../screens/AddEditScreen";
 import DetailScreen from "../screens/DetailScreen";
+import AnalyticsScreen from "../screens/AnalyticsScreen";
+import RiskScreen from "../screens/RiskScreen";
 
-// ─── Temporary placeholders (replaced in Phase 7 + 8) ────────────────────────
-function PlaceholderScreen({ title }) {
-  return (
-    <View style={styles.placeholder}>
-      <Text style={styles.placeholderText}>{title}</Text>
-      <Text style={styles.placeholderSub}>Coming in next phase</Text>
-    </View>
-  );
-}
-
-function AnalyticsPlaceholder() {
-  return <PlaceholderScreen title="Analytics" />;
-}
-
-function RiskPlaceholder() {
-  return <PlaceholderScreen title="Risk & Holds" />;
-}
-
-// ─── Tab + Stack ──────────────────────────────────────────────────────────────
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
 
-function TabIcon({ label, focused }) {
-  const icons = { Students: "☰", Analytics: "◎", Risk: "⚠" };
+// ─── Tab bar icon ─────────────────────────────────────────────────────────────
+function TabIcon({ label, icon, focused }) {
   return (
     <View style={styles.tabIconWrapper}>
       <Text style={[styles.tabIcon, focused && styles.tabIconFocused]}>
-        {icons[label] ?? "●"}
+        {icon}
       </Text>
-      <Text style={[styles.tabLabel, focused && styles.tabLabelFocused]}>
+      <Text
+        style={[styles.tabLabel, focused && styles.tabLabelFocused]}
+        numberOfLines={1}
+      >
         {label}
       </Text>
     </View>
   );
 }
 
+// ─── Students stack ───────────────────────────────────────────────────────────
 function StudentsStack() {
   return (
     <Stack.Navigator
@@ -79,6 +66,7 @@ function StudentsStack() {
   );
 }
 
+// ─── Root navigator ───────────────────────────────────────────────────────────
 export default function AppNavigator() {
   return (
     <NavigationContainer>
@@ -94,13 +82,13 @@ export default function AppNavigator() {
           component={StudentsStack}
           options={{
             tabBarIcon: ({ focused }) => (
-              <TabIcon label="Students" focused={focused} />
+              <TabIcon label="Students" icon="☰" focused={focused} />
             ),
           }}
         />
         <Tab.Screen
           name="Analytics"
-          component={AnalyticsPlaceholder}
+          component={AnalyticsScreen}
           options={{
             headerShown: true,
             headerTitle: "Analytics",
@@ -108,13 +96,13 @@ export default function AppNavigator() {
             headerTitleStyle: { fontWeight: "700", fontSize: 17 },
             headerShadowVisible: false,
             tabBarIcon: ({ focused }) => (
-              <TabIcon label="Analytics" focused={focused} />
+              <TabIcon label="Analytics" icon="◎" focused={focused} />
             ),
           }}
         />
         <Tab.Screen
           name="Risk"
-          component={RiskPlaceholder}
+          component={RiskScreen}
           options={{
             headerShown: true,
             headerTitle: "Risk & Holds",
@@ -122,7 +110,7 @@ export default function AppNavigator() {
             headerTitleStyle: { fontWeight: "700", fontSize: 17 },
             headerShadowVisible: false,
             tabBarIcon: ({ focused }) => (
-              <TabIcon label="Risk" focused={focused} />
+              <TabIcon label="Risk" icon="⚠" focused={focused} />
             ),
           }}
         />
@@ -136,24 +124,31 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     borderTopWidth: 1,
     borderTopColor: "#efefef",
-    height: 70,
-    paddingBottom: 8,
+    height: 85, // increased from 70
+    paddingBottom: 20, // room for home indicator on iPhone
+    paddingTop: 8,
   },
   tabIconWrapper: {
     alignItems: "center",
     justifyContent: "center",
-    paddingTop: 6,
+    width: 80, // fixed width prevents label wrapping
   },
-  tabIcon: { fontSize: 18, color: "#bbb" },
-  tabIconFocused: { color: "#4a90d9" },
-  tabLabel: { fontSize: 10, color: "#bbb", marginTop: 2, fontWeight: "500" },
-  tabLabelFocused: { color: "#4a90d9" },
-  placeholder: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#f7f7f7",
+  tabIcon: {
+    fontSize: 20,
+    color: "#bbb",
+    marginBottom: 3,
   },
-  placeholderText: { fontSize: 20, fontWeight: "700", color: "#333" },
-  placeholderSub: { fontSize: 14, color: "#999", marginTop: 6 },
+  tabIconFocused: {
+    color: "#4a90d9",
+  },
+  tabLabel: {
+    fontSize: 11,
+    color: "#bbb",
+    fontWeight: "500",
+    textAlign: "center",
+  },
+  tabLabelFocused: {
+    color: "#4a90d9",
+    fontWeight: "600",
+  },
 });
