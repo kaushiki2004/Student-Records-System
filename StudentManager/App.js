@@ -1,71 +1,72 @@
-// App.js — Phase 3 test
+// App.js — Phase 4 test
 import "react-native-gesture-handler";
 import React from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  ScrollView,
-  StyleSheet,
-} from "react-native";
+import { ScrollView, View, Text, StyleSheet, Alert } from "react-native";
 import { StudentProvider, useStudents } from "./src/context/StudentContext";
+import StudentCard from "./src/components/StudentCard";
+import StatusBadge from "./src/components/StatusBadge";
+import MetricCard from "./src/components/MetricCard";
+import ValidatedInput from "./src/components/ValidatedInput";
 
 function TestScreen() {
-  const {
-    students,
-    analytics,
-    filteredStudents,
-    loadSampleData,
-    clearAllData,
-    isLoaded,
-  } = useStudents();
+  const { students, analytics, loadSampleData } = useStudents();
 
-  if (!isLoaded) {
-    return (
-      <View style={styles.container}>
-        <Text>Loading...</Text>
-      </View>
-    );
-  }
+  React.useEffect(() => {
+    loadSampleData();
+  }, []);
+
+  const testStudent = students[0];
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>Phase 3 — Context Test</Text>
+      <Text style={styles.title}>Phase 4 — Components</Text>
 
-      <TouchableOpacity style={styles.btn} onPress={loadSampleData}>
-        <Text style={styles.btnText}>Load Sample Data</Text>
-      </TouchableOpacity>
+      <Text style={styles.section}>StatusBadge</Text>
+      <View style={styles.row}>
+        <StatusBadge type="Good" style={{ marginRight: 6 }} />
+        <StatusBadge type="Warning" style={{ marginRight: 6 }} />
+        <StatusBadge type="Probation" style={{ marginRight: 6 }} />
+        <StatusBadge type="High" />
+      </View>
 
-      <TouchableOpacity
-        style={[styles.btn, { backgroundColor: "#e55" }]}
-        onPress={clearAllData}
-      >
-        <Text style={styles.btnText}>Clear All</Text>
-      </TouchableOpacity>
+      <Text style={styles.section}>MetricCard</Text>
+      <View style={styles.row}>
+        <MetricCard
+          label="Total"
+          value={analytics.total}
+          style={{ marginRight: 8 }}
+        />
+        <MetricCard
+          label="Avg GPA"
+          value={analytics.averageGpa}
+          accentColor="#4a90d9"
+        />
+      </View>
 
-      <Text style={styles.section}>Analytics</Text>
-      <Text style={styles.row}>Total students: {analytics.total}</Text>
-      <Text style={styles.row}>Average GPA: {analytics.averageGpa}</Text>
-      <Text style={styles.row}>
-        Top student: {analytics.highestGpaStudent?.name ?? "N/A"}
-      </Text>
-      <Text style={styles.row}>Hold count: {analytics.holdCount}</Text>
-      <Text style={styles.row}>
-        Standing — Good: {analytics.standingDistribution.Good} | Warning:{" "}
-        {analytics.standingDistribution.Warning} | Probation:{" "}
-        {analytics.standingDistribution.Probation}
-      </Text>
+      <Text style={styles.section}>ValidatedInput</Text>
+      <ValidatedInput
+        label="Name"
+        value="Test"
+        onChangeText={() => {}}
+        error={null}
+      />
+      <ValidatedInput
+        label="GPA"
+        value="5.0"
+        onChangeText={() => {}}
+        error="GPA cannot exceed 4.0."
+        keyboardType="decimal-pad"
+      />
 
-      <Text style={styles.section}>
-        Filtered list ({filteredStudents.length} students)
-      </Text>
-      {filteredStudents.map((s) => (
-        <Text key={s.id} style={styles.row}>
-          {s.name} — GPA {s.gpa} — {s._derived.standing} — Risk:{" "}
-          {s._derived.riskLevel}
-        </Text>
-      ))}
+      <Text style={styles.section}>StudentCard</Text>
+      {testStudent && (
+        <StudentCard
+          student={testStudent}
+          onPress={() => Alert.alert("Tapped", testStudent.name)}
+          onDelete={(id) => Alert.alert("Delete", id)}
+        />
+      )}
     </ScrollView>
   );
 }
@@ -81,22 +82,19 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 24, paddingTop: 60 },
+  container: { padding: 20, paddingTop: 60 },
   title: { fontSize: 20, fontWeight: "700", marginBottom: 16 },
   section: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: "600",
+    color: "#666",
     marginTop: 20,
-    marginBottom: 6,
-    color: "#444",
+    marginBottom: 8,
   },
-  row: { fontSize: 13, color: "#333", marginBottom: 3 },
-  btn: {
-    backgroundColor: "#4a90d9",
-    padding: 12,
-    borderRadius: 8,
-    marginBottom: 10,
+  row: {
+    flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
+    marginBottom: 8,
   },
-  btnText: { color: "#fff", fontWeight: "600" },
 });
