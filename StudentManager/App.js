@@ -1,43 +1,81 @@
-// App.js — temporary Phase 2 test (we'll replace this in Phase 3)
+// App.js — Phase 3 test
 import "react-native-gesture-handler";
 import React from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { View, Text, ScrollView, StyleSheet } from "react-native";
-import { computeAll } from "./src/logic/derived";
-import { validateStudent } from "./src/logic/validation";
-import { SAMPLE_STUDENTS } from "./src/logic/sampleData";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  ScrollView,
+  StyleSheet,
+} from "react-native";
+import { StudentProvider, useStudents } from "./src/context/StudentContext";
 
-export default function App() {
-  const testStudent = SAMPLE_STUDENTS[2]; // Carla — should be Probation, High risk, has hold
-  const derived = computeAll(testStudent);
-  const validation = validateStudent(
-    testStudent,
-    SAMPLE_STUDENTS,
-    testStudent.id,
-  );
+function TestScreen() {
+  const {
+    students,
+    analytics,
+    filteredStudents,
+    loadSampleData,
+    clearAllData,
+    isLoaded,
+  } = useStudents();
+
+  if (!isLoaded) {
+    return (
+      <View style={styles.container}>
+        <Text>Loading...</Text>
+      </View>
+    );
+  }
 
   return (
-    <SafeAreaProvider>
-      <ScrollView contentContainerStyle={styles.container}>
-        <Text style={styles.title}>Phase 2 — Logic Test</Text>
+    <ScrollView contentContainerStyle={styles.container}>
+      <Text style={styles.title}>Phase 3 — Context Test</Text>
 
-        <Text style={styles.section}>Student: {testStudent.name}</Text>
-        <Text style={styles.row}>GPA: {testStudent.gpa}</Text>
-        <Text style={styles.row}>Units: {testStudent.units}</Text>
-        <Text style={styles.row}>Unpaid Dues: ${testStudent.unpaidDues}</Text>
+      <TouchableOpacity style={styles.btn} onPress={loadSampleData}>
+        <Text style={styles.btnText}>Load Sample Data</Text>
+      </TouchableOpacity>
 
-        <Text style={styles.section}>Derived Values</Text>
-        <Text style={styles.row}>Standing: {derived.standing}</Text>
-        <Text style={styles.row}>Load: {derived.load}</Text>
-        <Text style={styles.row}>Risk: {derived.riskLevel}</Text>
-        <Text style={styles.row}>Has Hold: {String(derived.hold.hasHold)}</Text>
-        <Text style={styles.row}>
-          Hold Reasons: {derived.hold.reasons.join(", ")}
+      <TouchableOpacity
+        style={[styles.btn, { backgroundColor: "#e55" }]}
+        onPress={clearAllData}
+      >
+        <Text style={styles.btnText}>Clear All</Text>
+      </TouchableOpacity>
+
+      <Text style={styles.section}>Analytics</Text>
+      <Text style={styles.row}>Total students: {analytics.total}</Text>
+      <Text style={styles.row}>Average GPA: {analytics.averageGpa}</Text>
+      <Text style={styles.row}>
+        Top student: {analytics.highestGpaStudent?.name ?? "N/A"}
+      </Text>
+      <Text style={styles.row}>Hold count: {analytics.holdCount}</Text>
+      <Text style={styles.row}>
+        Standing — Good: {analytics.standingDistribution.Good} | Warning:{" "}
+        {analytics.standingDistribution.Warning} | Probation:{" "}
+        {analytics.standingDistribution.Probation}
+      </Text>
+
+      <Text style={styles.section}>
+        Filtered list ({filteredStudents.length} students)
+      </Text>
+      {filteredStudents.map((s) => (
+        <Text key={s.id} style={styles.row}>
+          {s.name} — GPA {s.gpa} — {s._derived.standing} — Risk:{" "}
+          {s._derived.riskLevel}
         </Text>
+      ))}
+    </ScrollView>
+  );
+}
 
-        <Text style={styles.section}>Validation (should pass)</Text>
-        <Text style={styles.row}>isValid: {String(validation.isValid)}</Text>
-      </ScrollView>
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <StudentProvider>
+        <TestScreen />
+      </StudentProvider>
     </SafeAreaProvider>
   );
 }
@@ -48,9 +86,17 @@ const styles = StyleSheet.create({
   section: {
     fontSize: 16,
     fontWeight: "600",
-    marginTop: 16,
+    marginTop: 20,
     marginBottom: 6,
     color: "#444",
   },
-  row: { fontSize: 14, color: "#333", marginBottom: 4 },
+  row: { fontSize: 13, color: "#333", marginBottom: 3 },
+  btn: {
+    backgroundColor: "#4a90d9",
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 10,
+    alignItems: "center",
+  },
+  btnText: { color: "#fff", fontWeight: "600" },
 });
